@@ -20,8 +20,11 @@ jobs:
 
       - name: Download Poppler
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          $rel = Invoke-RestMethod https://api.github.com/repos/oschwartz10612/poppler-windows/releases/latest
+          $h = @{ Authorization = "Bearer $env:GH_TOKEN"; "User-Agent" = "build" }
+          $rel = Invoke-RestMethod -Headers $h https://api.github.com/repos/oschwartz10612/poppler-windows/releases/latest
           $url = ($rel.assets | Where-Object { $_.name -like "*.zip" } | Select-Object -First 1).browser_download_url
           Invoke-WebRequest $url -OutFile poppler.zip
           Expand-Archive poppler.zip -DestinationPath poppler_tmp
